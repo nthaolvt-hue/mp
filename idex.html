@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng tổng hợp hai vận tốc vuông góc với nhau – Vật lí 10</title>
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --border: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+
+      /* Màu 3 vectơ theo yêu cầu */
+      --color-d13: #2563eb; /* Xanh dương: d13 */
+      --color-d12: #ea580c; /* Cam: d12 */
+      --color-d23: #16a34a; /* Xanh lá: d23 */
+      --color-origin: #dc2626; /* Điểm O */
+
+      --btn-primary: #2563eb;
+      --btn-primary-hover: #1d4ed8;
+      --btn-success: #16a34a;
+      --btn-success-hover: #15803d;
+      --btn-warning: #d97706;
+      --btn-warning-hover: #b45309;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.1);
+      --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* ===== KHU VỰC 1: THANH ĐIỀU KHIỂN TRÊN CÙNG ===== */
+    .top-header {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .app-title-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-subtitle {
+      font-size: 12px;
+      color: #93c5fd;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .app-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      color: #ffffff;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-start {
+      background: var(--btn-success);
+      color: #fff;
+    }
+    .btn-start:hover:not(:disabled) {
+      background: var(--btn-success-hover);
+    }
+
+    .btn-pause {
+      background: var(--btn-warning);
+      color: #fff;
+    }
+    .btn-pause:hover:not(:disabled) {
+      background: var(--btn-warning-hover);
+    }
+
+    .btn-reset {
+      background: #475569;
+      color: #fff;
+    }
+    .btn-reset:hover:not(:disabled) {
+      background: #334155;
+    }
+
+    .btn-toggle {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+    }
+    .btn-toggle:hover {
+      background: #334155;
+    }
+    .btn-toggle.active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #60a5fa;
+    }
+
+    .btn-formula {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .btn-formula:hover {
+      background: #0369a1;
+    }
+    .btn-formula.active {
+      background: #0ea5e9;
+      box-shadow: 0 0 0 2px #bae6fd;
+    }
+
+    .btn-guide {
+      background: #7c3aed;
+      color: #ffffff;
+    }
+    .btn-guide:hover {
+      background: #6d28d9;
+    }
+    .btn-guide.active {
+      box-shadow: 0 0 0 2px #ddd6fe;
+    }
+
+    /* ===== KHÔNG GIAN CHÍNH (MÀN HÌNH 16:9) ===== */
+    .workspace {
+      display: grid;
+      grid-template-columns: 33% 1fr;
+      gap: 14px;
+      padding: 14px 18px;
+      min-height: calc(100vh - 70px);
+      align-items: stretch;
+    }
+
+    /* ===== KHU VỰC 2: ĐIỀU CHỈNH THÔNG SỐ BÊN TRÁI ===== */
+    .control-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-heading {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0f172a;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .slider-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 5px solid var(--color-d12);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .slider-card.log-card {
+      border-left-color: var(--color-d23);
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .slider-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .slider-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .value-badge {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .value-badge.orange {
+      color: var(--color-d12);
+      border-color: #fdba74;
+    }
+
+    .value-badge.green {
+      color: var(--color-d23);
+      border-color: #86efac;
+    }
+
+    .value-sub {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      accent-color: #2563eb;
+      cursor: pointer;
+    }
+
+    .slider-range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .direction-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .direction-box h3 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .dir-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      padding: 4px 0;
+    }
+
+    .dir-pill {
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+    }
+
+    .dir-east {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .dir-south {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .dir-se {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .live-metrics {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .live-metrics-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .live-metrics-header span {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .time-chip {
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-item {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 7px 8px;
+      text-align: center;
+      border: 1px solid #dbeafe;
+    }
+
+    .metric-label {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .metric-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 2px;
+    }
+
+    .legend-box {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 10px;
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .obj-badge-mini {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    /* ===== KHU VỰC 3: MÔ PHỎNG BÊN PHẢI ===== */
+    .sim-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sim-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 0 4px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sim-status {
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+      background: #f1f5f9;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+    }
+
+    .sim-status.running {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    .sim-status.paused {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .vector-legend-inline {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .v-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .v-line {
+      width: 18px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .svg-container {
+      flex: 1;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #94a3b8;
+      background: #bae6fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    #simSvg {
+      width: 100%;
+      height: 100%;
+      max-height: calc(100vh - 155px);
+      min-height: 420px;
+      display: block;
+    }
+
+    /* ===== BẢNG HÌNH THÀNH CÔNG THỨC VẬN TỐC (NỔI TRÊN MÀN HÌNH KHÔNG CUỘN) ===== */
+    .floating-card {
+      position: fixed;
+      z-index: 60;
+      background: #ffffff;
+      border: 2px solid #0284c7;
+      border-radius: 14px;
+      box-shadow: var(--shadow-lg);
+      padding: 18px 20px;
+      display: none;
+    }
+
+    .floating-card.visible {
+      display: block;
+      animation: fadeSlide 0.2s ease-out;
+    }
+
+    #formulaOverlay {
+      left: 20px;
+      bottom: 20px;
+      width: min(500px, calc(100vw - 40px));
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+    }
+
+    #teacherOverlay {
+      right: 20px;
+      bottom: 20px;
+      width: min(460px, calc(100vw - 40px));
+      max-height: calc(100vh - 100px);
+      overflow-y: auto;
+      border-color: #7c3aed;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .card-top h3 {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .close-btn {
+      background: #e2e8f0;
+      border: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #334155;
+    }
+    .close-btn:hover {
+      background: #cbd5e1;
+    }
+
+    .formula-step {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-left: 5px solid #0284c7;
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .formula-step.revealed {
+      display: block;
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    .formula-step-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0369a1;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .math-display {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .math-row {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      padding: 4px 0;
+    }
+
+    .formula-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    /* Ký hiệu vectơ có mũi tên phía trên */
+    .vec {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      vertical-align: baseline;
+      position: relative;
+    }
+    .vec::before {
+      content: "→";
+      font-size: 0.72em;
+      line-height: 0.55;
+      margin-bottom: 1px;
+      font-weight: 700;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.92em;
+    }
+    .frac-num {
+      border-bottom: 2px solid currentColor;
+      padding: 0 4px 2px;
+    }
+    .frac-den {
+      padding: 2px 4px 0;
+    }
+
+    .sqrt {
+      display: inline-flex;
+      align-items: center;
+    }
+    .sqrt-rad {
+      border-top: 2px solid currentColor;
+      padding: 1px 5px 0 3px;
+      margin-left: 1px;
+    }
+
+    /* ===== KHU VỰC KẾT QUẢ PHÍA DƯỚI (CUỘN TRANG) ===== */
+    .results-section {
+      padding: 10px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-banner {
+      background: #1e293b;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .result-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .result-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 10px 10px;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    td.num {
+      font-weight: 700;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .summary-calc-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .calc-highlight {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .diagram-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #vectorDiagramSvg {
+      width: 100%;
+      max-width: 460px;
+      height: 290px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+    }
+
+    /* ===== LỜI DẪN CHO GIÁO VIÊN ===== */
+    .teacher-section {
+      background: #ffffff;
+      border: 2px solid #8b5cf6;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .teacher-section.hidden {
+      display: none;
+    }
+
+    .teacher-section h2 {
+      font-size: 19px;
+      font-weight: 800;
+      color: #5b21b6;
+      margin-bottom: 14px;
+      border-bottom: 2px solid #ede9fe;
+      padding-bottom: 8px;
+    }
+
+    .activity-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .activity-item {
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      border-left: 5px solid #7c3aed;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 15px;
+    }
+
+    .activity-item strong {
+      display: block;
+      color: #5b21b6;
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    /* Màu chữ cho 3 vectơ */
+    .c-d13 { color: var(--color-d13); }
+    .c-d12 { color: var(--color-d12); }
+    .c-d23 { color: var(--color-d23); }
+
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 1. THANH ĐIỀU KHIỂN TRÊN CÙNG ===== -->
+  <header class="top-header">
+    <div class="app-title-wrap">
+      <span class="app-subtitle">Vật lí 10 – Kết nối tri thức với cuộc sống • Bài 3: Tổng hợp vận tốc</span>
+      <h1 class="app-title">MÔ PHỎNG TỔNG HỢP HAI VẬN TỐC VUÔNG GÓC VỚI NHAU</h1>
+    </div>
+
+    <div class="toolbar">
+      <button id="btnStart" class="btn btn-start">▶ Bắt đầu</button>
+      <button id="btnPause" class="btn btn-pause" disabled>⏸ Tạm dừng</button>
+      <button id="btnReset" class="btn btn-reset">↺ Làm lại</button>
+      <button id="btnToggleVectors" class="btn btn-toggle active">Hiện/Ẩn vectơ</button>
+      <button id="btnToggleRule" class="btn btn-toggle">Hiện quy tắc cộng vectơ</button>
+      <button id="btnFormula" class="btn btn-formula">Hình thành công thức vận tốc</button>
+      <button id="btnGuide" class="btn btn-guide">Ẩn/Hiện lời dẫn cho giáo viên</button>
+    </div>
+  </header>
+
+  <!-- ===== KHÔNG GIAN LÀM VIỆC CHÍNH ===== -->
+  <main class="workspace">
+
+    <!-- ===== 2. KHU VỰC ĐIỀU CHỈNH THÔNG SỐ BÊN TRÁI (33%) ===== -->
+    <aside class="control-panel">
+      <div class="panel-heading">
+        <span>THÔNG SỐ CHUYỂN ĐỘNG</span>
+        <span style="font-size: 13px; color: #64748b; font-weight: 600;">Hệ quy chiếu: Bờ sông (3)</span>
+      </div>
+
+      <!-- Thanh trượt v12 -->
+      <div class="slider-card">
+        <div class="slider-header">
+          <div>
+            <div class="slider-title">Vận tốc ca nô (1) đối với khúc gỗ (2)</div>
+            <div class="slider-sub">Kí hiệu: <strong class="c-d12">v₁₂</strong> • Hướng: Đông</div>
+          </div>
+          <div class="value-badge orange">
+            <span id="valV12Kmh">18,0 km/h</span>
+            <span id="valV12Ms" class="value-sub">5,00 m/s</span>
+          </div>
+        </div>
+        <input type="range" id="sliderV12" min="0" max="36" step="1.8" value="18" />
+        <div class="slider-range-labels">
+          <span>0 km/h</span>
+          <span>18 km/h (Mặc định)</span>
+          <span>36 km/h</span>
+        </div>
+      </div>
+
+      <!-- Thanh trượt v23 -->
+      <div class="slider-card log-card">
+        <div class="slider-header">
+          <div>
+            <div class="slider-title">Vận tốc khúc gỗ (2) đối với bờ sông (3)</div>
+            <div class="slider-sub">Kí hiệu: <strong class="c-d23">v₂₃</strong> • Hướng: Nam</div>
+          </div>
+          <div class="value-badge green">
+            <span id="valV23Ms">5,00 m/s</span>
+            <span id="valV23Kmh" class="value-sub">18,0 km/h</span>
+          </div>
+        </div>
+        <input type="range" id="sliderV23" min="0" max="10" step="0.5" value="5" />
+        <div class="slider-range-labels">
+          <span>0 m/s</span>
+          <span>5 m/s (Mặc định)</span>
+          <span>10 m/s</span>
+        </div>
+      </div>
+
+      <!-- Hướng chuyển động -->
+      <div class="direction-box">
+        <h3>Hướng chuyển động</h3>
+        <div class="dir-row">
+          <span>Ca nô (1) so với khúc gỗ (2):</span>
+          <span class="dir-pill dir-east">Hướng Đông (→)</span>
+        </div>
+        <div class="dir-row">
+          <span>Khúc gỗ (2) so với bờ sông (3):</span>
+          <span class="dir-pill dir-south">Hướng Nam (↓)</span>
+        </div>
+        <div class="dir-row">
+          <span>Ca nô (1) so với bờ sông (3):</span>
+          <span id="dirActualPill" class="dir-pill dir-se">Đông – Nam (↘)</span>
+        </div>
+      </div>
+
+      <!-- Thông số trực tiếp theo thời gian -->
+      <div class="live-metrics">
+        <div class="live-metrics-header">
+          <span>Độ dịch chuyển tức thời</span>
+          <span id="liveTimeChip" class="time-chip">Δt = 0,0 s</span>
+        </div>
+        <div class="metric-grid">
+          <div class="metric-item">
+            <div class="metric-label c-d12">d₁₂ (Đông)</div>
+            <div id="liveD12" class="metric-val">0,00 m</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label c-d23">d₂₃ (Nam)</div>
+            <div id="liveD23" class="metric-val">0,00 m</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-label c-d13">d₁₃ (Tổng hợp)</div>
+            <div id="liveD13" class="metric-val">0,00 m</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chú giải 3 đối tượng -->
+      <div class="legend-box">
+        <div class="legend-item">
+          <span class="obj-badge-mini" style="background: #ea580c;">1</span>
+          <span><strong>Vật 1 – Ca nô:</strong> Chuyển động đối với khúc gỗ hướng Đông.</span>
+        </div>
+        <div class="legend-item">
+          <span class="obj-badge-mini" style="background: #16a34a;">2</span>
+          <span><strong>Vật 2 – Khúc gỗ:</strong> Trôi theo dòng nước hướng Nam.</span>
+        </div>
+        <div class="legend-item">
+          <span class="obj-badge-mini" style="background: #dc2626;">3</span>
+          <span><strong>Vật 3 – Bờ sông:</strong> Vật mốc đứng yên tại điểm <strong>O</strong>.</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== 3. KHU VỰC MÔ PHỎNG BÊN PHẢI (67%) ===== -->
+    <section class="sim-panel">
+      <div class="sim-top-bar">
+        <div id="simStatus" class="sim-status">Trạng thái ban đầu: Ba vật 1, 2, 3 cùng ở vị trí xuất phát O</div>
+        <div class="vector-legend-inline">
+          <span class="v-tag c-d13"><span class="v-line" style="background: var(--color-d13);"></span> <span class="vec">d</span>₁₃ (O → Ca nô)</span>
+          <span class="v-tag c-d12"><span class="v-line" style="background: var(--color-d12);"></span> <span class="vec">d</span>₁₂ (Khúc gỗ → Ca nô)</span>
+          <span class="v-tag c-d23"><span class="v-line" style="background: var(--color-d23);"></span> <span class="vec">d</span>₂₃ (O → Khúc gỗ)</span>
+        </div>
+      </div>
+
+      <div class="svg-container">
+        <svg id="simSvg" viewBox="0 0 820 500" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <!-- Mũi tên 3 vectơ -->
+            <marker id="arrow-d13" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+            </marker>
+            <marker id="arrow-d12" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" />
+            </marker>
+            <marker id="arrow-d23" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a" />
+            </marker>
+            <marker id="arrow-ghost" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#64748b" />
+            </marker>
+
+            <!-- Gradient nước sông -->
+            <linearGradient id="riverGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#7dd3fc" />
+              <stop offset="50%" stop-color="#bae6fd" />
+              <stop offset="100%" stop-color="#7dd3fc" />
+            </linearGradient>
+
+            <!-- Gradient bờ đất/cỏ -->
+            <linearGradient id="bankLeftGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#4d7c0f" />
+              <stop offset="85%" stop-color="#84cc16" />
+              <stop offset="100%" stop-color="#a16207" />
+            </linearGradient>
+            <linearGradient id="bankRightGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#a16207" />
+              <stop offset="15%" stop-color="#84cc16" />
+              <stop offset="100%" stop-color="#4d7c0f" />
+            </linearGradient>
+          </defs>
+
+          <!-- Lòng sông -->
+          <rect x="105" y="0" width="610" height="500" fill="url(#riverGrad)" />
+
+          <!-- Gợn sóng nước chuyển động theo dòng chảy Bắc -> Nam -->
+          <g id="waterRipples" opacity="0.45"></g>
+
+          <!-- Bờ Tây (bên trái) - Đứng yên -->
+          <rect x="0" y="0" width="105" height="500" fill="url(#bankLeftGrad)" />
+          <line x1="105" y1="0" x2="105" y2="500" stroke="#713f12" stroke-width="3" />
+          <text x="52" y="255" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" transform="rotate(-90 52 255)" opacity="0.9">BỜ SÔNG TÂY (ĐỨNG YÊN)</text>
+
+          <!-- Bờ Đông (bên phải) - Đứng yên -->
+          <rect x="715" y="0" width="105" height="500" fill="url(#bankRightGrad)" />
+          <line x1="715" y1="0" x2="715" y2="500" stroke="#713f12" stroke-width="3" />
+          <text x="768" y="255" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="700" transform="rotate(90 768 255)" opacity="0.9">BỜ SÔNG ĐÔNG (ĐỨNG YÊN)</text>
+
+          <!-- Cầu gỗ nhỏ gắn với bờ sông tại vị trí O (Vật số 3 đứng yên) -->
+          <g id="pierObj3">
+            <rect x="86" y="66" width="59" height="24" rx="3" fill="#92400e" stroke="#451a03" stroke-width="2" />
+            <line x1="100" y1="66" x2="100" y2="90" stroke="#78350f" stroke-width="2" />
+            <line x1="115" y1="66" x2="115" y2="90" stroke="#78350f" stroke-width="2" />
+            <line x1="130" y1="66" x2="130" y2="90" stroke="#78350f" stroke-width="2" />
+            <circle cx="96" cy="70" r="3" fill="#fde68a" />
+            <circle cx="96" cy="86" r="3" fill="#fde68a" />
+          </g>
+
+          <!-- Đường trục tham chiếu mờ từ O -->
+          <line x1="145" y1="78" x2="700" y2="78" stroke="#0284c7" stroke-width="1" stroke-dasharray="4 5" opacity="0.45" />
+          <line x1="145" y1="78" x2="145" y2="480" stroke="#0284c7" stroke-width="1" stroke-dasharray="4 5" opacity="0.45" />
+
+          <!-- Quỹ đạo thực tế (vệt nét đứt) -->
+          <line id="trailLog" x1="145" y1="78" x2="145" y2="78" stroke="#15803d" stroke-width="2" stroke-dasharray="5 5" opacity="0.55" />
+          <line id="trailCanoe" x1="145" y1="78" x2="145" y2="78" stroke="#1d4ed8" stroke-width="2.2" stroke-dasharray="6 5" opacity="0.6" />
+
+          <!-- Quy tắc cộng vectơ (hiện khi giáo viên bấm nút) -->
+          <g id="vectorRuleLayer" style="display: none;">
+            <!-- Đường gióng hình bình hành / hình chữ nhật -->
+            <line id="ruleGhostEast" x1="145" y1="78" x2="145" y2="78" stroke="#ea580c" stroke-width="2.2" stroke-dasharray="6 4" opacity="0.85" />
+            <line id="ruleGhostSouth" x1="145" y1="78" x2="145" y2="78" stroke="#16a34a" stroke-width="2.2" stroke-dasharray="6 4" opacity="0.85" />
+            <!-- Ký hiệu góc vuông tại khúc gỗ -->
+            <polyline id="rightAngleMark" points="" fill="none" stroke="#0f172a" stroke-width="2" />
+            <!-- Góc alpha tại O -->
+            <path id="angleArcO" d="" fill="rgba(37, 99, 235, 0.14)" stroke="#2563eb" stroke-width="1.8" />
+            <text id="angleLabelO" x="0" y="0" fill="#1e3a8a" font-size="13" font-weight="700"></text>
+          </g>
+
+          <!-- ===== VẬT SỐ 2: KHÚC GỖ TRÔI THEO DÒNG NƯỚC ===== -->
+          <g id="logGroup" transform="translate(145, 78)">
+            <!-- Sóng nước quanh khúc gỗ -->
+            <ellipse cx="0" cy="0" rx="18" ry="27" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.65" />
+            <!-- Thân khúc gỗ -->
+            <rect x="-11" y="-22" width="22" height="44" rx="8" fill="#854d0e" stroke="#422006" stroke-width="2" />
+            <!-- Vân gỗ -->
+            <path d="M -5 -15 Q -2 -5 -5 8 M 3 -12 Q 6 0 2 14" fill="none" stroke="#ca8a04" stroke-width="1.5" stroke-linecap="round" />
+            <ellipse cx="0" cy="-18" rx="7" ry="3" fill="#eab308" stroke="#713f12" stroke-width="1" />
+          </g>
+
+          <!-- ===== VẬT SỐ 1: CA NÔ CÓ NGƯỜI ĐIỀU KHIỂN ===== -->
+          <g id="canoeGroup" transform="translate(145, 78)">
+            <!-- Vệt rẽ nước mũi ca nô -->
+            <path d="M 24 0 L 12 -13 M 24 0 L 12 13" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.8" />
+            <!-- Thân ca nô hướng về phía Đông (+X) -->
+            <path d="M -22 -11 L 6 -11 Q 22 -8 26 0 Q 22 8 6 11 L -22 11 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.2" />
+            <!-- Khoang ca nô -->
+            <path d="M -17 -7 L 4 -7 Q 13 -5 16 0 Q 13 5 4 7 L -17 7 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1" />
+            <!-- Kính chắn gió -->
+            <path d="M 4 -8 Q 10 0 4 8" fill="none" stroke="#0284c7" stroke-width="2.8" stroke-linecap="round" />
+            <!-- Người điều khiển (nhìn từ trên xuống) -->
+            <ellipse cx="-5" cy="0" rx="5" ry="7" fill="#ea580c" stroke="#7c2d12" stroke-width="1.2" />
+            <circle cx="-4" cy="0" r="4.2" fill="#fed7aa" stroke="#7c2d12" stroke-width="1.2" />
+            <!-- Động cơ đuôi ca nô -->
+            <rect x="-25" y="-4" width="4" height="8" rx="1" fill="#334155" />
+          </g>
+
+          <!-- ===== BA VECTƠ ĐỘ DỊCH CHUYỂN ===== -->
+          <g id="vectorsLayer">
+            <!-- d23: Từ O đến Khúc gỗ 2 (Xanh lá, hướng Nam) -->
+            <line id="vecD23" x1="145" y1="78" x2="145" y2="78" stroke="#16a34a" stroke-width="4" marker-end="url(#arrow-d23)" />
+            <!-- d12: Từ Khúc gỗ 2 đến Ca nô 1 (Cam, hướng Đông) -->
+            <line id="vecD12" x1="145" y1="78" x2="145" y2="78" stroke="#ea580c" stroke-width="4" marker-end="url(#arrow-d12)" />
+            <!-- d13: Từ O đến Ca nô 1 (Xanh dương, Đông - Nam) -->
+            <line id="vecD13" x1="145" y1="78" x2="145" y2="78" stroke="#2563eb" stroke-width="4.2" marker-end="url(#arrow-d13)" />
+
+            <!-- Nhãn tên 3 vectơ -->
+            <g id="labelD23Wrap" style="display: none;">
+              <rect x="-32" y="-12" width="54" height="24" rx="5" fill="rgba(255,255,255,0.92)" stroke="#16a34a" stroke-width="1.2" />
+              <text x="-5" y="5" text-anchor="middle" fill="#15803d" font-size="14" font-weight="800">d₂₃</text>
+              <line x1="-14" y1="-8" x2="-4" y2="-8" stroke="#15803d" stroke-width="1.5" />
+            </g>
+
+            <g id="labelD12Wrap" style="display: none;">
+              <rect x="-27" y="-12" width="54" height="24" rx="5" fill="rgba(255,255,255,0.92)" stroke="#ea580c" stroke-width="1.2" />
+              <text x="0" y="5" text-anchor="middle" fill="#c2410c" font-size="14" font-weight="800">d₁₂</text>
+              <line x1="-9" y1="-8" x2="1" y2="-8" stroke="#c2410c" stroke-width="1.5" />
+            </g>
+
+            <g id="labelD13Wrap" style="display: none;">
+              <rect x="-27" y="-12" width="54" height="24" rx="5" fill="rgba(255,255,255,0.92)" stroke="#2563eb" stroke-width="1.2" />
+              <text x="0" y="5" text-anchor="middle" fill="#1d4ed8" font-size="14" font-weight="800">d₁₃</text>
+              <line x1="-9" y1="-8" x2="1" y2="-8" stroke="#1d4ed8" stroke-width="1.5" />
+            </g>
+          </g>
+
+          <!-- ===== ĐIỂM XUẤT PHÁT CHUNG O (LUÔN GIỮ CỐ ĐỊNH) ===== -->
+          <g id="originGroup">
+            <circle cx="145" cy="78" r="10" fill="rgba(220, 38, 38, 0.22)" />
+            <circle cx="145" cy="78" r="6.5" fill="#dc2626" stroke="#ffffff" stroke-width="2" />
+            <rect x="122" y="45" width="24" height="22" rx="4" fill="#ffffff" stroke="#dc2626" stroke-width="1.5" />
+            <text x="134" y="61" text-anchor="middle" fill="#dc2626" font-size="16" font-weight="900">O</text>
+          </g>
+
+          <!-- ===== NHÃN ĐÁNH SỐ CỐ ĐỊNH 1, 2, 3 ===== -->
+          <!-- Nhãn 3: Bờ sông (luôn cố định tại O) -->
+          <g id="badge3" transform="translate(88, 52)">
+            <line x1="14" y1="10" x2="48" y2="23" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="3 2" />
+            <circle cx="0" cy="0" r="13" fill="#dc2626" stroke="#ffffff" stroke-width="2" />
+            <text x="0" y="5" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800">3</text>
+            <rect x="-48" y="-31" width="96" height="17" rx="4" fill="rgba(255,255,255,0.9)" stroke="#dc2626" stroke-width="1" />
+            <text x="0" y="-19" text-anchor="middle" fill="#991b1b" font-size="11" font-weight="700">Bờ sông (mốc)</text>
+          </g>
+
+          <!-- Nhãn 2: Khúc gỗ -->
+          <g id="badge2" transform="translate(110, 114)">
+            <line id="lineBadge2" x1="10" y1="-10" x2="28" y2="-28" stroke="#16a34a" stroke-width="1.6" />
+            <circle cx="0" cy="0" r="13" fill="#16a34a" stroke="#ffffff" stroke-width="2" />
+            <text x="0" y="5" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800">2</text>
+            <rect x="-34" y="16" width="68" height="17" rx="4" fill="rgba(255,255,255,0.9)" stroke="#16a34a" stroke-width="1" />
+            <text x="0" y="28" text-anchor="middle" fill="#166534" font-size="11" font-weight="700">Khúc gỗ</text>
+          </g>
+
+          <!-- Nhãn 1: Ca nô -->
+          <g id="badge1" transform="translate(184, 48)">
+            <line id="lineBadge1" x1="-10" y1="10" x2="-30" y2="24" stroke="#ea580c" stroke-width="1.6" />
+            <circle cx="0" cy="0" r="13" fill="#ea580c" stroke="#ffffff" stroke-width="2" />
+            <text x="0" y="5" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800">1</text>
+            <rect x="-28" y="-31" width="56" height="17" rx="4" fill="rgba(255,255,255,0.9)" stroke="#ea580c" stroke-width="1" />
+            <text x="0" y="-19" text-anchor="middle" fill="#9a3412" font-size="11" font-weight="700">Ca nô</text>
+          </g>
+
+          <!-- ===== LA BÀN CHỈ HƯỚNG BẮC - NAM - ĐÔNG - TÂY ===== -->
+          <g transform="translate(650, 62)">
+            <circle cx="0" cy="0" r="44" fill="rgba(255, 255, 255, 0.92)" stroke="#475569" stroke-width="1.8" />
+            <!-- Bắc -->
+            <line x1="0" y1="0" x2="0" y2="-22" stroke="#dc2626" stroke-width="3" />
+            <polygon points="0,-30 -5,-20 5,-20" fill="#dc2626" />
+            <text x="0" y="-32" text-anchor="middle" fill="#dc2626" font-size="12" font-weight="900">BẮC</text>
+            <!-- Nam -->
+            <line x1="0" y1="0" x2="0" y2="22" stroke="#1e293b" stroke-width="2.5" />
+            <polygon points="0,30 -4.5,20 4.5,20" fill="#1e293b" />
+            <text x="0" y="40" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">NAM</text>
+            <!-- Đông -->
+            <line x1="0" y1="0" x2="22" y2="0" stroke="#1e293b" stroke-width="2.5" />
+            <polygon points="30,0 20,-4.5 20,4.5" fill="#1e293b" />
+            <text x="34" y="4" text-anchor="start" fill="#0f172a" font-size="11" font-weight="800">ĐÔNG</text>
+            <!-- Tây -->
+            <line x1="0" y1="0" x2="-22" y2="0" stroke="#1e293b" stroke-width="2.5" />
+            <polygon points="-30,0 -20,-4.5 -20,4.5" fill="#1e293b" />
+            <text x="-34" y="4" text-anchor="end" fill="#0f172a" font-size="11" font-weight="800">TÂY</text>
+            <circle cx="0" cy="0" r="3.5" fill="#0f172a" />
+          </g>
+
+          <!-- Hướng dòng chảy ở giữa sông -->
+          <g transform="translate(650, 145)" opacity="0.85">
+            <rect x="-46" y="-14" width="92" height="58" rx="8" fill="rgba(255,255,255,0.8)" stroke="#0284c7" stroke-width="1" />
+            <text x="0" y="1" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="700">Dòng nước</text>
+            <line x1="0" y1="9" x2="0" y2="33" stroke="#0284c7" stroke-width="3" />
+            <polygon points="0,39 -6,29 6,29" fill="#0284c7" />
+          </g>
+        </svg>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== HỘP HÌNH THÀNH CÔNG THỨC VẬN TỐC (TỪNG BƯỚC) ===== -->
+  <div id="formulaOverlay" class="floating-card">
+    <div class="card-top">
+      <h3>HÌNH THÀNH CÔNG THỨC VẬN TỐC</h3>
+      <button class="close-btn" id="closeFormulaBtn" title="Đóng">✕</button>
+    </div>
+
+    <div id="fStep1" class="formula-step revealed">
+      <div class="formula-step-title">Bước 1: Mối quan hệ giữa ba vectơ độ dịch chuyển</div>
+      <div class="math-display">
+        <span class="vec c-d13">d</span><sub class="c-d13">13</sub> =
+        <span class="vec c-d12">d</span><sub class="c-d12">12</sub> +
+        <span class="vec c-d23">d</span><sub class="c-d23">23</sub>
+      </div>
+    </div>
+
+    <div id="fStep2" class="formula-step">
+      <div class="formula-step-title">Bước 2: Trong cùng khoảng thời gian Δt</div>
+      <div class="math-row">
+        <span class="c-d13"><span class="vec">v</span>₁₃ = <span class="frac"><span class="frac-num"><span class="vec">d</span>₁₃</span><span class="frac-den">Δt</span></span></span>
+        <span class="c-d12"><span class="vec">v</span>₁₂ = <span class="frac"><span class="frac-num"><span class="vec">d</span>₁₂</span><span class="frac-den">Δt</span></span></span>
+        <span class="c-d23"><span class="vec">v</span>₂₃ = <span class="frac"><span class="frac-num"><span class="vec">d</span>₂₃</span><span class="frac-den">Δt</span></span></span>
+      </div>
+    </div>
+
+    <div id="fStep3" class="formula-step">
+      <div class="formula-step-title">Bước 3: Suy ra công thức cộng vận tốc</div>
+      <div class="math-display">
+        <span class="vec c-d13">v</span><sub class="c-d13">13</sub> =
+        <span class="vec c-d12">v</span><sub class="c-d12">12</sub> +
+        <span class="vec c-d23">v</span><sub class="c-d23">23</sub>
+      </div>
+    </div>
+
+    <div id="fStep4" class="formula-step">
+      <div class="formula-step-title">Bước 4: Vì hai vận tốc vuông góc với nhau (<span class="vec c-d12">v</span>₁₂ ⊥ <span class="vec c-d23">v</span>₂₃)</div>
+      <div class="math-display">
+        v₁₃ = <span class="sqrt">√<span class="sqrt-rad">v₁₂² + v₂₃²</span></span>
+      </div>
+    </div>
+
+    <div class="formula-actions">
+      <button id="btnNextStep" class="btn btn-formula">Bước tiếp theo (1/4) →</button>
+      <button id="btnResetStep" class="btn btn-reset" style="padding: 8px 12px;">Xem lại từ bước 1</button>
+    </div>
+  </div>
+
+  <!-- ===== HỘP LỜI DẪN CHO GIÁO VIÊN (NỔI NHANH KHI BẤM NÚT) ===== -->
+  <div id="teacherOverlay" class="floating-card">
+    <div class="card-top">
+      <h3 style="color: #5b21b6;">LỜI DẪN CHO GIÁO VIÊN</h3>
+      <button class="close-btn" id="closeTeacherBtn" title="Đóng">✕</button>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <div class="activity-item">
+        <strong>Hoạt động 1:</strong>
+        Các em hãy quan sát ba vật trong mô phỏng. Vật nào đứng yên? Vật nào chuyển động?
+      </div>
+      <div class="activity-item">
+        <strong>Hoạt động 2:</strong>
+        Khi khúc gỗ trôi về phía Nam và ca nô chuyển động về phía Đông đối với khúc gỗ, ca nô thực tế chuyển động theo hướng nào đối với bờ sông?
+      </div>
+      <div class="activity-item">
+        <strong>Hoạt động 3:</strong>
+        Các em hãy quan sát ba vectơ độ dịch chuyển. Hai vectơ thành phần có đặc điểm gì về phương?
+      </div>
+      <div class="activity-item">
+        <strong>Hoạt động 4:</strong>
+        Vectơ độ dịch chuyển tổng hợp được xác định như thế nào từ hai vectơ thành phần?
+      </div>
+      <div class="activity-item">
+        <strong>Hoạt động 5:</strong>
+        Từ mối quan hệ giữa ba vectơ độ dịch chuyển, hãy suy ra công thức tổng hợp hai vận tốc vuông góc.
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== KHU VỰC KẾT QUẢ PHÍA DƯỚI (CUỘN ĐỂ XEM) ===== -->
+  <section class="results-section">
+    <div class="section-banner">
+      <span>KẾT QUẢ QUAN SÁT &amp; SƠ ĐỒ TỔNG HỢP VECTƠ</span>
+      <span style="font-size: 13px; font-weight: 500; color: #cbd5e1;">Tự động cập nhật theo thông số mô phỏng</span>
+    </div>
+
+    <div class="results-grid">
+      <!-- Bảng 1: Ba độ dịch chuyển -->
+      <div class="result-card">
+        <h3>1. Bảng ba độ dịch chuyển (tại Δt = <span id="tblTime">0,0 s</span>)</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Kí hiệu</th>
+              <th>Ý nghĩa vật lí</th>
+              <th>Hướng</th>
+              <th>Độ lớn (m)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="c-d12" style="font-weight: 800;"><span class="vec">d</span>₁₂</td>
+              <td>Ca nô (1) đối với khúc gỗ (2)</td>
+              <td>Đông</td>
+              <td id="tblD12" class="num c-d12">0,00</td>
+            </tr>
+            <tr>
+              <td class="c-d23" style="font-weight: 800;"><span class="vec">d</span>₂₃</td>
+              <td>Khúc gỗ (2) đối với bờ sông (3)</td>
+              <td>Nam</td>
+              <td id="tblD23" class="num c-d23">0,00</td>
+            </tr>
+            <tr>
+              <td class="c-d13" style="font-weight: 800;"><span class="vec">d</span>₁₃</td>
+              <td>Ca nô (1) đối với bờ sông (3)</td>
+              <td id="tblDirD13">Đông – Nam</td>
+              <td id="tblD13" class="num c-d13">0,00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Bảng 2: Ba vận tốc -->
+      <div class="result-card">
+        <h3>2. Bảng ba vận tốc</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Kí hiệu</th>
+              <th>Ý nghĩa vật lí</th>
+              <th>Hướng</th>
+              <th>Độ lớn (m/s)</th>
+              <th>Độ lớn (km/h)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="c-d12" style="font-weight: 800;"><span class="vec">v</span>₁₂</td>
+              <td>Ca nô (1) đối với khúc gỗ (2)</td>
+              <td>Đông</td>
+              <td id="tblV12Ms" class="num c-d12">5,00</td>
+              <td id="tblV12Kmh" class="num c-d12">18,0</td>
+            </tr>
+            <tr>
+              <td class="c-d23" style="font-weight: 800;"><span class="vec">v</span>₂₃</td>
+              <td>Khúc gỗ (2) đối với bờ sông (3)</td>
+              <td>Nam</td>
+              <td id="tblV23Ms" class="num c-d23">5,00</td>
+              <td id="tblV23Kmh" class="num c-d23">18,0</td>
+            </tr>
+            <tr>
+              <td class="c-d13" style="font-weight: 800;"><span class="vec">v</span>₁₃</td>
+              <td>Ca nô (1) đối với bờ sông (3)</td>
+              <td id="tblDirV13">Đông – Nam</td>
+              <td id="tblV13Ms" class="num c-d13">7,07</td>
+              <td id="tblV13Kmh" class="num c-d13">25,5</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Sơ đồ cộng 3 vectơ & Tam giác vuông -->
+      <div class="result-card">
+        <h3>3. Sơ đồ cộng ba vectơ &amp; Tam giác vuông quy tắc tổng hợp</h3>
+        <div class="diagram-wrap">
+          <svg id="vectorDiagramSvg" viewBox="0 0 460 290">
+            <defs>
+              <marker id="diag-d12" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c" />
+              </marker>
+              <marker id="diag-d23" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a" />
+              </marker>
+              <marker id="diag-d13" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb" />
+              </marker>
+            </defs>
+
+            <!-- Lưới mờ -->
+            <rect x="0" y="0" width="460" height="290" fill="#f8fafc" />
+            <text id="diagNote" x="230" y="22" text-anchor="middle" fill="#475569" font-size="13" font-weight="600">
+              Quy tắc đầu – đuôi: d₁₃ = d₁₂ + d₂₃
+            </text>
+
+            <!-- Tam giác vuông tổng hợp -->
+            <line id="diagD12" x1="80" y1="60" x2="280" y2="60" stroke="#ea580c" stroke-width="4" marker-end="url(#diag-d12)" />
+            <line id="diagD23" x1="280" y1="60" x2="280" y2="230" stroke="#16a34a" stroke-width="4" marker-end="url(#diag-d23)" />
+            <line id="diagD13" x1="80" y1="60" x2="280" y2="230" stroke="#2563eb" stroke-width="4.2" marker-end="url(#diag-d13)" />
+
+            <!-- Ký hiệu góc vuông -->
+            <polyline id="diagRightAngle" points="264,60 264,76 280,76" fill="none" stroke="#0f172a" stroke-width="2" />
+
+            <!-- Góc alpha -->
+            <path id="diagAlphaArc" d="" fill="rgba(37,99,235,0.14)" stroke="#2563eb" stroke-width="1.6" />
+            <text id="diagAlphaText" x="135" y="82" fill="#1d4ed8" font-size="13" font-weight="800">α = 45,0°</text>
+
+            <!-- Điểm đầu & điểm cuối -->
+            <circle id="diagStartDot" cx="80" cy="60" r="5" fill="#dc2626" />
+            <text id="diagStartLbl" x="64" y="55" fill="#dc2626" font-size="14" font-weight="900">O</text>
+
+            <!-- Nhãn cạnh -->
+            <text id="diagLbl12" x="180" y="47" text-anchor="middle" fill="#c2410c" font-size="14" font-weight="800">d₁₂ (Đông)</text>
+            <text id="diagLbl23" x="292" y="145" text-anchor="start" fill="#15803d" font-size="14" font-weight="800">d₂₃ (Nam)</text>
+            <text id="diagLbl13" x="160" y="165" text-anchor="end" fill="#1d4ed8" font-size="14" font-weight="800">d₁₃</text>
+
+            <!-- Công thức ngay dưới tam giác -->
+            <rect x="95" y="250" width="270" height="28" rx="6" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2" />
+            <text x="230" y="269" text-anchor="middle" fill="#1e3a8a" font-size="15" font-weight="800">
+              vectơ d₁₃ = vectơ d₁₂ + vectơ d₂₃
+            </text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Công thức tính độ lớn vận tốc tổng hợp, góc và hướng -->
+      <div class="result-card">
+        <h3>4. Công thức tính độ lớn vận tốc tổng hợp, góc và hướng</h3>
+        <div class="summary-calc-box">
+          <div>
+            <strong>Công thức tổng quát:</strong>
+            <div style="font-size: 19px; font-weight: 700; margin-top: 6px; color: #0f172a;">
+              <span class="vec c-d13">v</span><sub class="c-d13">13</sub> =
+              <span class="vec c-d12">v</span><sub class="c-d12">12</sub> +
+              <span class="vec c-d23">v</span><sub class="c-d23">23</sub>
+              &nbsp;&nbsp;⇒&nbsp;&nbsp;
+              v₁₃ = <span class="sqrt">√<span class="sqrt-rad">v₁₂² + v₂₃²</span></span>
+            </div>
+          </div>
+
+          <div class="calc-highlight">
+            Thay số: v₁₃ = <span class="sqrt">√<span id="calcSub" class="sqrt-rad">5,00² + 5,00²</span></span> = <span id="calcResult">7,07 m/s</span>
+          </div>
+
+          <div>
+            <strong>Góc hợp bởi vectơ vận tốc tổng hợp <span class="vec c-d13">v</span>₁₃ với hướng Đông:</strong>
+            <div id="calcAngleDetail" style="font-size: 17px; font-weight: 700; color: #1d4ed8; margin-top: 4px;">
+              tan α = v₂₃ / v₁₂ = 5,00 / 5,00 = 1,00 ⇒ α = 45,0°
+            </div>
+          </div>
+
+          <div>
+            <strong>Hướng chuyển động thực tế của ca nô đối với bờ sông:</strong>
+            <span id="calcDirectionText" style="font-size: 17px; font-weight: 800; color: #0f172a; margin-left: 6px;">
+              Đông – Nam
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Khu vực lời dẫn cho giáo viên (cũng hiển thị ở phần dưới để tiện theo dõi) -->
+    <div id="teacherBottomSection" class="teacher-section hidden">
+      <h2>LỜI DẪN CHO GIÁO VIÊN (GỢI Ý TỔ CHỨC DẠY HỌC)</h2>
+      <div class="activity-list">
+        <div class="activity-item">
+          <strong>Hoạt động 1:</strong>
+          Các em hãy quan sát ba vật trong mô phỏng. Vật nào đứng yên? Vật nào chuyển động?
+        </div>
+        <div class="activity-item">
+          <strong>Hoạt động 2:</strong>
+          Khi khúc gỗ trôi về phía Nam và ca nô chuyển động về phía Đông đối với khúc gỗ, ca nô thực tế chuyển động theo hướng nào đối với bờ sông?
+        </div>
+        <div class="activity-item">
+          <strong>Hoạt động 3:</strong>
+          Các em hãy quan sát ba vectơ độ dịch chuyển. Hai vectơ thành phần có đặc điểm gì về phương?
+        </div>
+        <div class="activity-item">
+          <strong>Hoạt động 4:</strong>
+          Vectơ độ dịch chuyển tổng hợp được xác định như thế nào từ hai vectơ thành phần?
+        </div>
+        <div class="activity-item">
+          <strong>Hoạt động 5:</strong>
+          Từ mối quan hệ giữa ba vectơ độ dịch chuyển, hãy suy ra công thức tổng hợp hai vận tốc vuông góc.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      // ===== HẰNG SỐ HÌNH HỌC MÔ PHỎNG =====
+      const ORIGIN_X = 145;
+      const ORIGIN_Y = 78;
+      const PX_PER_METER = 5.0; // Tỉ lệ đều 1m = 5px theo cả Đông và Nam
+      const MAX_DX_M = (680 - ORIGIN_X) / PX_PER_METER; // Tối đa đến sát bờ Đông
+      const MAX_DY_M = (462 - ORIGIN_Y) / PX_PER_METER; // Tối đa đến đáy khung quan sát
+
+      // ===== TRẠNG THÁI ỨNG DỤNG =====
+      const state = {
+        v12Kmh: 18,      // Mặc định 18 km/h = 5 m/s
+        v23Ms: 5,        // Mặc định 5 m/s
+        simTime: 0,      // Thời gian mô phỏng (s)
+        running: false,
+        paused: false,
+        finished: false,
+        showVectors: true,
+        showRule: false,
+        formulaStep: 1,
+        lastFrameTs: null,
+        rippleOffset: 0
+      };
+
+      // ===== TRUY XUẤT PHẦN TỬ DOM =====
+      const btnStart = document.getElementById("btnStart");
+      const btnPause = document.getElementById("btnPause");
+      const btnReset = document.getElementById("btnReset");
+      const btnToggleVectors = document.getElementById("btnToggleVectors");
+      const btnToggleRule = document.getElementById("btnToggleRule");
+      const btnFormula = document.getElementById("btnFormula");
+      const btnGuide = document.getElementById("btnGuide");
+
+      const sliderV12 = document.getElementById("sliderV12");
+      const sliderV23 = document.getElementById("sliderV23");
+
+      const valV12Kmh = document.getElementById("valV12Kmh");
+      const valV12Ms = document.getElementById("valV12Ms");
+      const valV23Ms = document.getElementById("valV23Ms");
+      const valV23Kmh = document.getElementById("valV23Kmh");
+      const dirActualPill = document.getElementById("dirActualPill");
+
+      const liveTimeChip = document.getElementById("liveTimeChip");
+      const liveD12 = document.getElementById("liveD12");
+      const liveD23 = document.getElementById("liveD23");
+      const liveD13 = document.getElementById("liveD13");
+      const simStatus = document.getElementById("simStatus");
+
+      // SVG mô phỏng
+      const waterRipples = document.getElementById("waterRipples");
+      const logGroup = document.getElementById("logGroup");
+      const canoeGroup = document.getElementById("canoeGroup");
+      const badge1 = document.getElementById("badge1");
+      const badge2 = document.getElementById("badge2");
+      const lineBadge1 = document.getElementById("lineBadge1");
+      const lineBadge2 = document.getElementById("lineBadge2");
+
+      const trailLog = document.getElementById("trailLog");
+      const trailCanoe = document.getElementById("trailCanoe");
+
+      const vectorsLayer = document.getElementById("vectorsLayer");
+      const vecD23 = document.getElementById("vecD23");
+      const vecD12 = document.getElementById("vecD12");
+      const vecD13 = document.getElementById("vecD13");
+      const labelD23Wrap = document.getElementById("labelD23Wrap");
+      const labelD12Wrap = document.getElementById("labelD12Wrap");
+      const labelD13Wrap = document.getElementById("labelD13Wrap");
+
+      const vectorRuleLayer = document.getElementById("vectorRuleLayer");
+      const ruleGhostEast = document.getElementById("ruleGhostEast");
+      const ruleGhostSouth = document.getElementById("ruleGhostSouth");
+      const rightAngleMark = document.getElementById("rightAngleMark");
+      const angleArcO = document.getElementById("angleArcO");
+      const angleLabelO = document.getElementById("angleLabelO");
+
+      // Bảng & Kết quả phía dưới
+      const tblTime = document.getElementById("tblTime");
+      const tblD12 = document.getElementById("tblD12");
+      const tblD23 = document.getElementById("tblD23");
+      const tblD13 = document.getElementById("tblD13");
+      const tblDirD13 = document.getElementById("tblDirD13");
+
+      const tblV12Ms = document.getElementById("tblV12Ms");
+      const tblV12Kmh = document.getElementById("tblV12Kmh");
+      const tblV23Ms = document.getElementById("tblV23Ms");
+      const tblV23Kmh = document.getElementById("tblV23Kmh");
+      const tblV13Ms = document.getElementById("tblV13Ms");
+      const tblV13Kmh = document.getElementById("tblV13Kmh");
+      const tblDirV13 = document.getElementById("tblDirV13");
+
+      const calcSub = document.getElementById("calcSub");
+      const calcResult = document.getElementById("calcResult");
+      const calcAngleDetail = document.getElementById("calcAngleDetail");
+      const calcDirectionText = document.getElementById("calcDirectionText");
+
+      // Sơ đồ tam giác vectơ phía dưới
+      const diagD12 = document.getElementById("diagD12");
+      const diagD23 = document.getElementById("diagD23");
+      const diagD13 = document.getElementById("diagD13");
+      const diagRightAngle = document.getElementById("diagRightAngle");
+      const diagAlphaArc = document.getElementById("diagAlphaArc");
+      const diagAlphaText = document.getElementById("diagAlphaText");
+      const diagStartDot = document.getElementById("diagStartDot");
+      const diagStartLbl = document.getElementById("diagStartLbl");
+      const diagLbl12 = document.getElementById("diagLbl12");
+      const diagLbl23 = document.getElementById("diagLbl23");
+      const diagLbl13 = document.getElementById("diagLbl13");
+      const diagNote = document.getElementById("diagNote");
+
+      // Hộp công thức & lời dẫn
+      const formulaOverlay = document.getElementById("formulaOverlay");
+      const closeFormulaBtn = document.getElementById("closeFormulaBtn");
+      const btnNextStep = document.getElementById("btnNextStep");
+      const btnResetStep = document.getElementById("btnResetStep");
+
+      const teacherOverlay = document.getElementById("teacherOverlay");
+      const closeTeacherBtn = document.getElementById("closeTeacherBtn");
+      const teacherBottomSection = document.getElementById("teacherBottomSection");
+
+      // ===== HÀM HỖ TRỢ ĐỊNH DẠNG SỐ TIẾNG VIỆT =====
+      function fmt(num, digits = 2) {
+        return num.toFixed(digits).replace(".", ",");
+      }
+
+      // ===== KHỞI TẠO GỢN SÓNG TRÊN SÔNG =====
+      const rippleCoords = [];
+      function initRipples() {
+        const cols = [190, 275, 365, 460, 555, 640];
+        const rows = [30, 110, 190, 270, 350, 430];
+        cols.forEach((x, ci) => {
+          rows.forEach((y, ri) => {
+            const offsetX = (ri % 2 === 0 ? 0 : 22);
+            const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("fill", "none");
+            path.setAttribute("stroke", "#ffffff");
+            path.setAttribute("stroke-width", "2");
+            path.setAttribute("stroke-linecap", "round");
+            waterRipples.appendChild(path);
+            rippleCoords.push({ el: path, baseX: x + offsetX, baseY: y + (ci % 2) * 20 });
+          });
+        });
+        renderRipples();
+      }
+
+      function renderRipples() {
+        rippleCoords.forEach((r) => {
+          const y = ((r.baseY + state.rippleOffset) % 520) - 10;
+          const d = `M ${r.baseX - 10} ${y} Q ${r.baseX} ${y - 4} ${r.baseX + 10} ${y}`;
+          r.el.setAttribute("d", d);
+        });
+      }
+
+      // ===== TÍNH TOÁN VẬT LÍ =====
+      function getPhysics() {
+        const v12Ms = state.v12Kmh / 3.6;
+        const v23Ms = state.v23Ms;
+        const v13Ms = Math.sqrt(v12Ms * v12Ms + v23Ms * v23Ms);
+        const v13Kmh = v13Ms * 3.6;
+
+        // Giới hạn thời gian tối đa theo kích thước khung quan sát
+        const maxT = Math.min(
+          v12Ms > 0.0001 ? MAX_DX_M / v12Ms : Infinity,
+          v23Ms > 0.0001 ? MAX_DY_M / v23Ms : Infinity,
+          60
+        );
+
+        const t = Math.min(state.simTime, maxT);
+        const d12 = v12Ms * t;
+        const d23 = v23Ms * t;
+        const d13 = Math.sqrt(d12 * d12 + d23 * d23);
+
+        // Góc hợp bởi v13 với hướng Đông
+        let angleDeg = 0;
+        let dirText = "Đông – Nam";
+        if (v12Ms < 0.001 && v23Ms < 0.001) {
+          angleDeg = 0;
+          dirText = "Đứng yên";
+        } else if (v12Ms < 0.001) {
+          angleDeg = 90;
+          dirText = "Nam";
+        } else if (v23Ms < 0.001) {
+          angleDeg = 0;
+          dirText = "Đông";
+        } else {
+          angleDeg = Math.atan2(v23Ms, v12Ms) * (180 / Math.PI);
+          dirText = "Đông – Nam";
+        }
+
+        return { v12Ms, v23Ms, v13Ms, v13Kmh, t, maxT, d12, d23, d13, angleDeg, dirText };
+      }
+
+      // ===== CẬP NHẬT TOÀN BỘ GIAO DIỆN =====
+      function updateAll() {
+        const p = getPhysics();
+
+        // 1. Cập nhật thông số bên trái
+        valV12Kmh.textContent = `${fmt(state.v12Kmh, 1)} km/h`;
+        valV12Ms.textContent = `${fmt(p.v12Ms, 2)} m/s`;
+        valV23Ms.textContent = `${fmt(p.v23Ms, 2)} m/s`;
+        valV23Kmh.textContent = `${fmt(p.v23Ms * 3.6, 1)} km/h`;
+
+        dirActualPill.textContent = p.dirText === "Đông – Nam" ? "Đông – Nam (↘)" : p.dirText;
+
+        liveTimeChip.textContent = `Δt = ${fmt(p.t, 1)} s`;
+        liveD12.textContent = `${fmt(p.d12, 2)} m`;
+        liveD23.textContent = `${fmt(p.d23, 2)} m`;
+        liveD13.textContent = `${fmt(p.d13, 2)} m`;
+
+        // 2. Tính tọa độ trên SVG mô phỏng
+        const logX = ORIGIN_X;
+        const logY = ORIGIN_Y + p.d23 * PX_PER_METER;
+        const canoeX = ORIGIN_X + p.d12 * PX_PER_METER;
+        const canoeY = ORIGIN_Y + p.d23 * PX_PER_METER;
+
+        logGroup.setAttribute("transform", `translate(${logX}, ${logY})`);
+        canoeGroup.setAttribute("transform", `translate(${canoeX}, ${canoeY})`);
+
+        // Cập nhật vị trí nhãn số 2 (Khúc gỗ) và số 1 (Ca nô)
+        if (p.t === 0) {
+          // Ở trạng thái ban đầu: 1, 2, 3 cùng quy về điểm xuất phát chung O
+          badge2.setAttribute("transform", `translate(110, 114)`);
+          lineBadge2.setAttribute("x1", "10");
+          lineBadge2.setAttribute("y1", "-10");
+          lineBadge2.setAttribute("x2", "28");
+          lineBadge2.setAttribute("y2", "-28");
+
+          badge1.setAttribute("transform", `translate(184, 48)`);
+          lineBadge1.setAttribute("x1", "-10");
+          lineBadge1.setAttribute("y1", "10");
+          lineBadge1.setAttribute("x2", "-30");
+          lineBadge1.setAttribute("y2", "24");
+        } else {
+          // Khi chuyển động: nhãn đi cùng vật tương ứng
+          badge2.setAttribute("transform", `translate(${logX - 38}, ${logY + 28})`);
+          lineBadge2.setAttribute("x1", "11");
+          lineBadge2.setAttribute("y1", "-9");
+          lineBadge2.setAttribute("x2", "30");
+          lineBadge2.setAttribute("y2", "-22");
+
+          badge1.setAttribute("transform", `translate(${canoeX + 36}, ${canoeY - 26})`);
+          lineBadge1.setAttribute("x1", "-10");
+          lineBadge1.setAttribute("y1", "9");
+          lineBadge1.setAttribute("x2", "-28");
+          lineBadge1.setAttribute("y2", "20");
+        }
+
+        // Quỹ đạo nét đứt
+        trailLog.setAttribute("x2", logX);
+        trailLog.setAttribute("y2", logY);
+        trailCanoe.setAttribute("x2", canoeX);
+        trailCanoe.setAttribute("y2", canoeY);
+
+        // 3. Ba vectơ độ dịch chuyển
+        vectorsLayer.style.display = state.showVectors ? "block" : "none";
+
+        const len23 = Math.hypot(logX - ORIGIN_X, logY - ORIGIN_Y);
+        const len12 = Math.hypot(canoeX - logX, canoeY - logY);
+        const len13 = Math.hypot(canoeX - ORIGIN_X, canoeY - ORIGIN_Y);
+
+        if (len23 > 3) {
+          vecD23.style.display = "block";
+          vecD23.setAttribute("x1", ORIGIN_X);
+          vecD23.setAttribute("y1", ORIGIN_Y);
+          vecD23.setAttribute("x2", logX);
+          vecD23.setAttribute("y2", logY);
+          if (len23 > 22) {
+            labelD23Wrap.style.display = "block";
+            labelD23Wrap.setAttribute("transform", `translate(${ORIGIN_X - 34}, ${(ORIGIN_Y + logY) / 2})`);
+          } else {
+            labelD23Wrap.style.display = "none";
+          }
+        } else {
+          vecD23.style.display = "none";
+          labelD23Wrap.style.display = "none";
+        }
+
+        if (len12 > 3) {
+          vecD12.style.display = "block";
+          vecD12.setAttribute("x1", logX);
+          vecD12.setAttribute("y1", logY);
+          vecD12.setAttribute("x2", canoeX);
+          vecD12.setAttribute("y2", canoeY);
+          if (len12 > 22) {
+            labelD12Wrap.style.display = "block";
+            labelD12Wrap.setAttribute("transform", `translate(${(logX + canoeX) / 2}, ${logY + 26})`);
+          } else {
+            labelD12Wrap.style.display = "none";
+          }
+        } else {
+          vecD12.style.display = "none";
+          labelD12Wrap.style.display = "none";
+        }
+
+        if (len13 > 3) {
+          vecD13.style.display = "block";
+          vecD13.setAttribute("x1", ORIGIN_X);
+          vecD13.setAttribute("y1", ORIGIN_Y);
+          vecD13.setAttribute("x2", canoeX);
+          vecD13.setAttribute("y2", canoeY);
+          if (len13 > 30) {
+            labelD13Wrap.style.display = "block";
+            // Đặt nhãn lệch vuông góc lên phía trên-phải đường chéo
+            const nx = (canoeY - ORIGIN_Y) / len13;
+            const ny = -(canoeX - ORIGIN_X) / len13;
+            const mx = (ORIGIN_X + canoeX) / 2 + nx * 24;
+            const my = (ORIGIN_Y + canoeY) / 2 + ny * 24;
+            labelD13Wrap.setAttribute("transform", `translate(${mx}, ${my})`);
+          } else {
+            labelD13Wrap.style.display = "none";
+          }
+        } else {
+          vecD13.style.display = "none";
+          labelD13Wrap.style.display = "none";
+        }
+
+        // 4. Quy tắc cộng vectơ trên vùng mô phỏng
+        if (state.showRule && len13 > 8) {
+          vectorRuleLayer.style.display = "block";
+          ruleGhostEast.setAttribute("x1", ORIGIN_X);
+          ruleGhostEast.setAttribute("y1", ORIGIN_Y);
+          ruleGhostEast.setAttribute("x2", canoeX);
+          ruleGhostEast.setAttribute("y2", ORIGIN_Y);
+
+          ruleGhostSouth.setAttribute("x1", canoeX);
+          ruleGhostSouth.setAttribute("y1", ORIGIN_Y);
+          ruleGhostSouth.setAttribute("x2", canoeX);
+          ruleGhostSouth.setAttribute("y2", canoeY);
+
+          if (len12 > 14 && len23 > 14) {
+            rightAngleMark.setAttribute(
+              "points",
+              `${logX},${logY - 12} ${logX + 12},${logY - 12} ${logX + 12},${logY}`
+            );
+            const r = Math.min(34, len13 * 0.45);
+            const rad = (p.angleDeg * Math.PI) / 180;
+            const ax = ORIGIN_X + r * Math.cos(rad);
+            const ay = ORIGIN_Y + r * Math.sin(rad);
+            angleArcO.setAttribute(
+              "d",
+              `M ${ORIGIN_X} ${ORIGIN_Y} L ${ORIGIN_X + r} ${ORIGIN_Y} A ${r} ${r} 0 0 1 ${ax} ${ay} Z`
+            );
+            angleLabelO.setAttribute("x", ORIGIN_X + r + 8);
+            angleLabelO.setAttribute("y", ORIGIN_Y + 18);
+            angleLabelO.textContent = `${fmt(p.angleDeg, 1)}°`;
+          } else {
+            rightAngleMark.setAttribute("points", "");
+            angleArcO.setAttribute("d", "");
+            angleLabelO.textContent = "";
+          }
+        } else {
+          vectorRuleLayer.style.display = "none";
+        }
+
+        // 5. Cập nhật bảng kết quả & công thức phía dưới
+        tblTime.textContent = `${fmt(p.t, 1)} s`;
+        tblD12.textContent = fmt(p.d12, 2);
+        tblD23.textContent = fmt(p.d23, 2);
+        tblD13.textContent = fmt(p.d13, 2);
+        tblDirD13.textContent = p.dirText;
+
+        tblV12Ms.textContent = fmt(p.v12Ms, 2);
+        tblV12Kmh.textContent = fmt(state.v12Kmh, 1);
+        tblV23Ms.textContent = fmt(p.v23Ms, 2);
+        tblV23Kmh.textContent = fmt(p.v23Ms * 3.6, 1);
+        tblV13Ms.textContent = fmt(p.v13Ms, 2);
+        tblV13Kmh.textContent = fmt(p.v13Kmh, 1);
+        tblDirV13.textContent = p.dirText;
+
+        calcSub.textContent = `${fmt(p.v12Ms, 2)}² + ${fmt(p.v23Ms, 2)}²`;
+        calcResult.textContent = `${fmt(p.v13Ms, 2)} m/s (${fmt(p.v13Kmh, 1)} km/h)`;
+
+        if (p.v12Ms < 0.001 && p.v23Ms < 0.001) {
+          calcAngleDetail.textContent = "Hai vận tốc đều bằng 0 m/s";
+        } else if (p.v12Ms < 0.001) {
+          calcAngleDetail.textContent = "v₁₂ = 0 ⇒ v₁₃ vuông góc hướng Đông (α = 90,0°)";
+        } else if (p.v23Ms < 0.001) {
+          calcAngleDetail.textContent = "v₂₃ = 0 ⇒ α = 0,0° (cùng hướng Đông)";
+        } else {
+          const tanVal = p.v23Ms / p.v12Ms;
+          calcAngleDetail.textContent = `tan α = v₂₃ / v₁₂ = ${fmt(p.v23Ms, 2)} / ${fmt(p.v12Ms, 2)} = ${fmt(tanVal, 2)} ⇒ α = ${fmt(p.angleDeg, 1)}°`;
+        }
+        calcDirectionText.textContent = p.dirText;
+
+        // 6. Cập nhật sơ đồ cộng ba vectơ phía dưới
+        updateBottomVectorDiagram(p);
+      }
+
+      // ===== VẼ SƠ ĐỒ TAM GIÁC CỘNG VECTƠ PHÍA DƯỚI =====
+      function updateBottomVectorDiagram(p) {
+        const useDisp = p.t > 0.05;
+        const aVal = useDisp ? p.d12 : p.v12Ms;
+        const bVal = useDisp ? p.d23 : p.v23Ms;
+        const cVal = useDisp ? p.d13 : p.v13Ms;
+        const unit = useDisp ? "m" : "m/s";
+
+        diagNote.textContent = useDisp
+          ? `Tam giác độ dịch chuyển tại Δt = ${fmt(p.t, 1)} s (Quy tắc đầu – đuôi)`
+          : "Minh họa tỉ lệ theo vận tốc hiện tại (Nhấn Bắt đầu để đo độ dịch chuyển)";
+
+        const maxW = 240;
+        const maxH = 160;
+        let dx = 180;
+        let dy = 140;
+
+        if (aVal < 0.001 && bVal < 0.001) {
+          dx = 0;
+          dy = 0;
+        } else {
+          const scale = Math.min(
+            aVal > 0.001 ? maxW / aVal : Infinity,
+            bVal > 0.001 ? maxH / bVal : Infinity
+          );
+          dx = aVal * scale;
+          dy = bVal * scale;
+        }
+
+        const startX = 95;
+        const startY = 62;
+        const midX = startX + dx;
+        const midY = startY;
+        const endX = midX;
+        const endY = startY + dy;
+
+        diagStartDot.setAttribute("cx", startX);
+        diagStartDot.setAttribute("cy", startY);
+        diagStartLbl.setAttribute("x", startX - 18);
+        diagStartLbl.setAttribute("y", startY - 4);
+
+        // d12 hướng Đông
+        if (dx > 2) {
+          diagD12.style.display = "block";
+          diagD12.setAttribute("x1", startX);
+          diagD12.setAttribute("y1", startY);
+          diagD12.setAttribute("x2", midX);
+          diagD12.setAttribute("y2", midY);
+          diagLbl12.style.display = "block";
+          diagLbl12.setAttribute("x", (startX + midX) / 2);
+          diagLbl12.setAttribute("y", startY - 12);
+          diagLbl12.textContent = `d₁₂ = ${fmt(p.d12, 2)} m`;
+        } else {
+          diagD12.style.display = "none";
+          diagLbl12.style.display = "none";
+        }
+
+        // d23 hướng Nam từ đầu mút của d12
+        if (dy > 2) {
+          diagD23.style.display = "block";
+          diagD23.setAttribute("x1", midX);
+          diagD23.setAttribute("y1", midY);
+          diagD23.setAttribute("x2", endX);
+          diagD23.setAttribute("y2", endY);
+          diagLbl23.style.display = "block";
+          diagLbl23.setAttribute("x", midX + 12);
+          diagLbl23.setAttribute("y", (midY + endY) / 2 + 5);
+          diagLbl23.textContent = `d₂₃ = ${fmt(p.d23, 2)} m`;
+        } else {
+          diagD23.style.display = "none";
+          diagLbl23.style.display = "none";
+        }
+
+        // d13 từ điểm đầu đến điểm cuối
+        const hyp = Math.hypot(dx, dy);
+        if (hyp > 3) {
+          diagD13.style.display = "block";
+          diagD13.setAttribute("x1", startX);
+          diagD13.setAttribute("y1", startY);
+          diagD13.setAttribute("x2", endX);
+          diagD13.setAttribute("y2", endY);
+          diagLbl13.style.display = "block";
+
+          const nx = -(endY - startY) / hyp;
+          const ny = (endX - startX) / hyp;
+          diagLbl13.setAttribute("x", (startX + endX) / 2 + nx * 24 - 14);
+          diagLbl13.setAttribute("y", (startY + endY) / 2 + ny * 24 + 6);
+          diagLbl13.textContent = `d₁₃ = ${fmt(p.d13, 2)} m`;
+        } else {
+          diagD13.style.display = "none";
+          diagLbl13.style.display = "none";
+        }
+
+        // Góc vuông và góc alpha
+        if (dx > 20 && dy > 20) {
+          diagRightAngle.setAttribute("points", `${midX - 14},${midY} ${midX - 14},${midY + 14} ${midX},${midY + 14}`);
+          const r = Math.min(34, hyp * 0.35);
+          const rad = (p.angleDeg * Math.PI) / 180;
+          const ax = startX + r * Math.cos(rad);
+          const ay = startY + r * Math.sin(rad);
+          diagAlphaArc.setAttribute("d", `M ${startX} ${startY} L ${startX + r} ${startY} A ${r} ${r} 0 0 1 ${ax} ${ay} Z`);
+          diagAlphaText.setAttribute("x", startX + r + 10);
+          diagAlphaText.setAttribute("y", startY + 20);
+          diagAlphaText.textContent = `α = ${fmt(p.angleDeg, 1)}°`;
+        } else {
+          diagRightAngle.setAttribute("points", "");
+          diagAlphaArc.setAttribute("d", "");
+          diagAlphaText.textContent = "";
+        }
+
+        if (!useDisp && (aVal > 0 || bVal > 0)) {
+          if (dx > 2) diagLbl12.textContent = `v₁₂ = ${fmt(p.v12Ms, 2)} ${unit}`;
+          if (dy > 2) diagLbl23.textContent = `v₂₃ = ${fmt(p.v23Ms, 2)} ${unit}`;
+          if (hyp > 3) diagLbl13.textContent = `v₁₃ = ${fmt(p.v13Ms, 2)} ${unit}`;
+        }
+      }
+
+      // ===== VÒNG LẶP CHUYỂN ĐỘNG MƯỢT MÀ =====
+      function tick(ts) {
+        if (!state.running) return;
+        if (state.lastFrameTs === null) {
+          state.lastFrameTs = ts;
+        }
+        const dt = Math.min((ts - state.lastFrameTs) / 1000, 0.05);
+        state.lastFrameTs = ts;
+
+        const p = getPhysics();
+        state.simTime += dt;
+        state.rippleOffset += p.v23Ms * PX_PER_METER * dt;
+        renderRipples();
+
+        if (state.simTime >= p.maxT) {
+          state.simTime = p.maxT;
+          state.running = false;
+          state.finished = true;
+          btnStart.disabled = true;
+          btnPause.disabled = true;
+          simStatus.className = "sim-status paused";
+          simStatus.textContent = "Đã hết vùng quan sát – Nhấn Làm lại để đưa 3 vật về điểm O";
+        }
+
+        updateAll();
+        if (state.running) {
+          requestAnimationFrame(tick);
+        }
+      }
+
+      // ===== SỰ KIỆN NÚT ĐIỀU KHIỂN =====
+      btnStart.addEventListener("click", () => {
+        if (state.finished) return;
+        if (!state.running) {
+          state.running = true;
+          state.paused = false;
+          state.lastFrameTs = null;
+          btnStart.disabled = true;
+          btnPause.disabled = false;
+          simStatus.className = "sim-status running";
+          simStatus.textContent = "Đang chuyển động: Khúc gỗ (2) trôi về Nam, Ca nô (1) chạy Đông – Nam so với bờ (3)";
+          requestAnimationFrame(tick);
+        }
+      });
+
+      btnPause.addEventListener("click", () => {
+        if (state.running) {
+          state.running = false;
+          state.paused = true;
+          btnStart.disabled = false;
+          btnStart.textContent = "▶ Tiếp tục";
+          btnPause.disabled = true;
+          simStatus.className = "sim-status paused";
+          simStatus.textContent = "Đang tạm dừng – Giữ nguyên vị trí các vật và ba vectơ";
+        }
+      });
+
+      btnReset.addEventListener("click", () => {
+        state.running = false;
+        state.paused = false;
+        state.finished = false;
+        state.simTime = 0;
+        state.lastFrameTs = null;
+        btnStart.disabled = false;
+        btnStart.textContent = "▶ Bắt đầu";
+        btnPause.disabled = true;
+        simStatus.className = "sim-status";
+        simStatus.textContent = "Trạng thái ban đầu: Ba vật 1, 2, 3 cùng ở vị trí xuất phát O";
+        updateAll();
+      });
+
+      btnToggleVectors.addEventListener("click", () => {
+        state.showVectors = !state.showVectors;
+        btnToggleVectors.classList.toggle("active", state.showVectors);
+        updateAll();
+      });
+
+      btnToggleRule.addEventListener("click", () => {
+        state.showRule = !state.showRule;
+        btnToggleRule.classList.toggle("active", state.showRule);
+        updateAll();
+      });
+
+      // Thanh trượt thông số
+      sliderV12.addEventListener("input", () => {
+        state.v12Kmh = parseFloat(sliderV12.value);
+        const p = getPhysics();
+        if (state.simTime > p.maxT) {
+          state.simTime = p.maxT;
+        }
+        updateAll();
+      });
+
+      sliderV23.addEventListener("input", () => {
+        state.v23Ms = parseFloat(sliderV23.value);
+        const p = getPhysics();
+        if (state.simTime > p.maxT) {
+          state.simTime = p.maxT;
+        }
+        updateAll();
+      });
+
+      // ===== HÌNH THÀNH CÔNG THỨC VẬN TỐC TỪNG BƯỚC =====
+      function renderFormulaSteps() {
+        for (let i = 1; i <= 4; i++) {
+          const el = document.getElementById(`fStep${i}`);
+          el.classList.toggle("revealed", i <= state.formulaStep);
+        }
+        if (state.formulaStep < 4) {
+          btnNextStep.disabled = false;
+          btnNextStep.textContent = `Bước tiếp theo (${state.formulaStep}/4) →`;
+        } else {
+          btnNextStep.disabled = true;
+          btnNextStep.textContent = "Đã hoàn thành (4/4)";
+        }
+      }
+
+      btnFormula.addEventListener("click", () => {
+        const isOpen = formulaOverlay.classList.toggle("visible");
+        btnFormula.classList.toggle("active", isOpen);
+        renderFormulaSteps();
+      });
+
+      closeFormulaBtn.addEventListener("click", () => {
+        formulaOverlay.classList.remove("visible");
+        btnFormula.classList.remove("active");
+      });
+
+      btnNextStep.addEventListener("click", () => {
+        if (state.formulaStep < 4) {
+          state.formulaStep += 1;
+          renderFormulaSteps();
+        }
+      });
+
+      btnResetStep.addEventListener("click", () => {
+        state.formulaStep = 1;
+        renderFormulaSteps();
+      });
+
+      // ===== ẨN / HIỆN LỜI DẪN CHO GIÁO VIÊN =====
+      function toggleTeacherGuide() {
+        const isOpen = teacherOverlay.classList.toggle("visible");
+        btnGuide.classList.toggle("active", isOpen);
+        teacherBottomSection.classList.toggle("hidden", !isOpen);
+      }
+
+      btnGuide.addEventListener("click", toggleTeacherGuide);
+      closeTeacherBtn.addEventListener("click", () => {
+        teacherOverlay.classList.remove("visible");
+        btnGuide.classList.remove("active");
+        teacherBottomSection.classList.add("hidden");
+      });
+
+      // Khởi tạo ban đầu
+      initRipples();
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
